@@ -1,0 +1,101 @@
+/* --- עיצוב כללי ל-Navbar --- */
+.navbar {
+    border-bottom: 1px solid #e0e0e0;
+    padding: 15px 40px;
+    background: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.navbar-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.nav-menu {
+    display: flex;
+    list-style: none;
+    gap: 15px;
+    align-items: center;
+    margin: 0;
+}
+
+/* --- עיצוב כל הקישורים (אחיד) --- */
+.nav-links, .btn-host, .btn-login, .btn-register, .btn-personalArea {
+    text-decoration: none;
+    color: #000000;
+    font-weight: 500;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border: 1px solid #e0e0e0; /* מסגרת אפורה קבועה */
+    border-radius: 20px;
+    transition: background-color 0.2s ease;
+}
+
+/* ב-Hover רק רקע אפור עדין, הצבע נשאר שחור */
+.nav-links:hover, 
+.btn-host:hover, 
+.btn-login:hover, 
+.btn-register:hover, 
+.btn-personalArea:hover {
+    background-color: #f7f7f7;
+    border-color: #e0e0e0;
+}
+
+/* --- בחירה פעילה (Active Link) - אדום --- */
+.active-link {
+    border: 1px solid #007bff !important;
+    color: #007bff !important;
+}
+
+/* --- אזור משתמש (User Info) --- */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-left: 20px;
+}
+
+/* "שלום מיכל" - אדום */
+.user-info p {
+    font-weight: 600;
+    color: #007bff;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* כפתור התנתקות נקי */
+.user-info button {
+    background: transparent;
+    border: 1px solid #e0e0e0;
+    padding: 5px 12px;
+    border-radius: 15px;
+    color: #222;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.user-info button:hover {
+    background: #f7f7f7;
+    border-color: #222;
+}
+.btn-reset {
+    background: transparent !important; /* בלי רקע */
+    border: none !important;            /* בלי מסגרת */
+    color: #717171 !important;          /* צבע הטקסט מהתמונה */
+    text-decoration: underline !important; /* הקו התחתי */
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0;                         /* בלי ריווח מיותר */
+    transition: color 0.2s;
+}
+
+.btn-reset:hover {
+    color: #222 !important;             /* צבע כהה יותר כשעוברים עם העכבר */
+}

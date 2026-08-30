@@ -1,0 +1,106 @@
+/* מיכל הטופס הראשי - עיצוב נקי */
+.form-container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.form-container h2 {
+    text-align: center;
+    font-size: 1.5rem;
+    margin-bottom: 25px;
+    color: #222;
+}
+
+/* סלקטור לבחירת סוג אירוח - גווני תכלת */
+.type-selector {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.type-selector button {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #b0b0b0;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.type-selector button.active {
+    border-color: #007bff;        /* כחול דומיננטי */
+    background-color: #eef6ff;    /* רקע תכלת בהיר מאוד */
+    color: #007bff;
+}
+
+/* קבוצות שדות הטופס - התאמה למיקוד */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.form-group input, 
+.form-group select, 
+.form-group textarea {
+    padding: 12px;
+    border: 1px solid #b0b0b0;
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus, 
+.form-group select:focus, 
+.form-group textarea:focus {
+    border-color: #007bff; /* תכלת במיקוד */
+}
+
+/* כפתור שליחה - Ghost תואם לתכלת */
+button[type="submit"] {
+    width: 100%;
+    background-color: #ffffff;
+    color: #007bff;               /* טקסט תכלת */
+    border: 1px solid #007bff;    /* מסגרת תכלת */
+    border-radius: 8px;
+    padding: 14px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 10px;
+}
+
+button[type="submit"]:hover:not(:disabled) {
+    background-color: #eef6ff;    /* רקע תכלת בהיר ב-Hover */
+}
+
+button[type="submit"]:disabled {
+    background-color: #f7f7f7;
+    color: #b0b0b0;
+    border: 1px solid #e0e0e0;
+    cursor: not-allowed;
+}
+
+/* הודעת בחירה */
+.choose-prompt {
+    text-align: center;
+    padding: 40px;
+    color: #717171;
+    font-size: 1.1rem;
+}

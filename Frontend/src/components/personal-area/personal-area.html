@@ -1,0 +1,141 @@
+<div class="personal-area-container">
+    <div class="tabs">
+        <button (click)="viewMode = 'listings'" [class.active]="viewMode === 'listings'">האירוחים שלי</button>
+        <button (click)="viewMode = 'activity'" [class.active]="viewMode === 'activity'">ההזמנות שלי</button>
+    </div>
+
+    @if (viewMode === 'listings') {
+    <form (ngSubmit)="onSearch()" class="search-form">
+        <div class="form-row">
+            <div class="form-group select-container">
+                <label>מה?</label>
+                <select [(ngModel)]="filters.type" name="type" class="form-control">
+                    <option [ngValue]="undefined" disabled selected>-- בחר אפשרות --</option>
+                    <option [value]="1">הצעת אירוח</option>
+                    <option [value]="2">בקשת אירוח</option>
+                </select>
+            </div>
+            <div class="form-group select-container">
+                <label>איפה?</label>
+                <select [(ngModel)]="filters.city" name="city" class="city">
+                    <option [ngValue]="undefined" disabled selected>-- בחר עיר --</option>
+                    @for(city of cities; track $index) {
+                    <option [value]="city">{{ city }}</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group input-container">
+                <label>מתי?</label>
+                <input type="date" [(ngModel)]="filters.date" name="date" class="form-control" [min]="minDate">
+            </div>
+            <div class="form-group input-container">
+                <label>כמה?</label>
+                <input type="number" placeholder="מספר אורחים" [(ngModel)]="filters.numOfGuests" name="numOfGuests"
+                    class="form-control">
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-search"> חפש</button>
+            <button type="button" class="btn btn-reset" (click)="resetFilters()">נקה הכל</button>
+        </div>
+    </form>
+
+    @if(error) { <h1 class="error-msg">{{error}}</h1> }
+    @else {
+    <div class="listing-list">
+        <h2>תוצאות חיפוש</h2>
+        <div class="results-grid">
+            @for(l of listingService.listings(); track $index) {
+            <div class="listing-item">
+                <span class="badge" [class.offer]="l.listing === 1" [class.request]="l.listing === 2">
+                    {{ l.listing === 1 ? 'הצעת אירוח' : 'בקשת אירוח' }}
+                </span>
+                <h3 class="item-title">{{l.fullAddress}}</h3>
+                <p class="item-details">אורחים: {{l.guestCount}}</p>
+                <p class="item-details">תאריך: {{ l.date | date:'dd/MM/yyyy' }}</p>
+                <span class="status-badge" [class.status-1]="l.status === 2" [class.status-2]="l.status === 1"
+                    [class.status-3]="l.status === 3">
+                    {{ l.status === 1 ? '✅ פתוח' : l.status === 2 ? '⏳ בתהליך' : '❌ סגור' }}
+                </span>
+                <br>
+                <button class="btn-action-black" (click)="goToDetails(l.id!)">פרטים נוספים</button>
+            </div>
+            }
+        </div>
+    </div>
+    }
+    }
+
+    @if (viewMode === 'activity') {
+    <div class="filter-section">
+        <label>סנן לפי סטטוס: </label>
+        <select [(ngModel)]="selectedStatus" (change)="loadActivityData()">
+            <option [ngValue]="null">הכל</option>
+            <option [value]="1">ממתין לאישור</option>
+            <option [value]="2">אושר</option>
+            <option [value]="3">נדחה</option>
+        </select>
+        <button (click)="loadActivityData()" class="btn btn-search" >סנן</button>
+    </div>
+
+    <div class="innerTabs">
+        <button (click)="activityMode = 'sent'" [class.active]="activityMode === 'sent'">הזמנות ששלחתי</button>
+        <button (click)="activityMode = 'received'" [class.active]="activityMode === 'received'">הזמנות שקיבלתי</button>
+    </div>
+
+    <div class="activity-section">
+        @if (activityMode === 'sent') {
+        <section>
+            <div class="results-grid">
+                @for (item of mySentInteractions; track item.id) {
+                <div class="listing-item">
+                    <span class="badge" [class.offer]="item.listing === 2" [class.request]="item.listing === 1">
+                        {{ item.listing === 1 ? 'בקשת הזמנה' : 'הצעת הזמנה' }}
+                    </span>
+                    <p class="item-details">כתובת: {{ item.fullAddress }}</p>
+                    <p class="item-details">תאריך: {{ item.date | date:'dd/MM/yyyy' }}</p>
+                    <p class="item-details">נמען: {{ item.receiverName }}</p>
+                    <p class="item-details">הערות: {{ item.note }}</p>
+                    <span class="status-badge" [class.status-1]="item.status === 1" [class.status-2]="item.status === 2"
+                        [class.status-3]="item.status === 3">
+                        {{ item.status === 1 ? '⏳ ממתין' : item.status === 2 ? '✅ אושר' : '❌ נדחה' }}
+                    </span>
+                    <br>
+                    @if(item.status===1){
+                    <button class="btn-action-black" (click)="delete(item.id)">מחק</button>
+                    }
+
+                </div>
+                }
+            </div>
+        </section>
+        } @else {
+        <section>
+            <div class="results-grid">
+                @for (item of myReceivedInteractions; track item.id) {
+                <div class="listing-item">
+                    <span class="badge" [class.offer]="item.listing === 2" [class.request]="item.listing === 1">
+                        {{ item.listing === 1 ? 'בקשת הזמנה' : 'הצעת הזמנה' }}
+                    </span>
+                    <p class="item-details">כתובת: {{ item.fullAddress }}</p>
+                    <p class="item-details">תאריך: {{ item.date | date:'dd/MM/yyyy' }}</p>
+                    <p class="item-details">מאת: {{ item.initiatorName }}</p>
+                    <p class="item-details">הערות: {{ item.note }}</p>
+                    <span class="status-badge" [class.status-1]="item.status === 1" [class.status-2]="item.status === 2"
+                        [class.status-3]="item.status === 3">
+                        {{ item.status === 1 ? '⏳ ממתין' : item.status === 2 ? '✅ אושר' : '❌ נדחה' }}
+                    </span>
+                    @if(item.status == 1) {
+                    <div class="actions">
+                        <button class="btn-approve" (click)="updateStatus(item, 2)">אשר</button>
+                        <button class="btn-reject" (click)="updateStatus(item, 3)">דחה</button>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+        </section>
+        }
+    </div>
+    }
+</div>

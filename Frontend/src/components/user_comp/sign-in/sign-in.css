@@ -1,0 +1,67 @@
+/* --- מיכל הטופס - עיצוב נקי ואחיד --- */
+.userSignin {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: 400px;
+    margin: 50px auto;
+    padding: 30px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+/* --- עיצוב שדות הקלט --- */
+.userSignin input {
+    padding: 12px 16px;
+    border: 1px solid #b0b0b0;
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+    text-align: right;
+}
+
+.userSignin input:focus {
+    border-color: #20a4f3;
+}
+
+/* --- עיצוב כפתור ההתחברות (Ghost Style בתכלת) --- */
+.userSignin button {
+    background-color: #ffffff;
+    color: #20a4f3;
+    border: 1px solid #20a4f3;
+    border-radius: 8px;
+    padding: 14px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.userSignin button:hover {
+    background-color: #eaf7ff;
+    color: #1a8ad0;
+    border: 1px solid #1a8ad0;
+}
+
+/* --- קישור להרשמה (שחור) --- */
+.signup-link {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #717171;
+}
+
+.signup-link a {
+    color: #222; /* צבע שחור/כהה */
+    text-decoration: underline;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.signup-link a:hover {
+    color: #000; /* שחור מלא ב-Hover */
+}

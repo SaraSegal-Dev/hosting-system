@@ -1,0 +1,88 @@
+.edit-box {
+    max-width: 400px;
+    margin: 20px auto;
+    padding: 20px;
+    background: #ffffff;
+    /* מסגרת עדינה מאוד ואפורה */
+    border: 1px solid #e0e0e0; 
+    border-radius: 12px;
+    direction: rtl;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.edit-box h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.2rem;
+    color: #333;
+    text-align: center;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* הגדרת שדות הקלט למראה המבוקש */
+.edit-box input, 
+.edit-box select, 
+.edit-box textarea {
+    padding: 12px;
+    /* רקע אפור בהיר מאוד למראה מודרני */
+    background-color: #f9f9f9; 
+    /* מסגרת אפורה דקה */
+    border: 1px solid #dcdcdc; 
+    border-radius: 8px;
+    font-size: 0.95rem;
+    width: 100%;
+    box-sizing: border-box;
+    outline: none;
+    transition: all 0.2s;
+}
+
+/* אפקט דגש כשלוחצים על השדה */
+.edit-box input:focus, 
+.edit-box select:focus, 
+.edit-box textarea:focus {
+    background-color: #ffffff;
+    border-color: #20a4f3;
+}
+
+/* הכפתורים נשארים כפי שהיו בהגדרות שלך */
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.btn-save, .btn-cancel {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid #20a4f3;
+    transition: all 0.2s;
+}
+
+.btn-save {
+    background-color: #20a4f3;
+    color: white;
+}
+
+.btn-save:hover {
+    background-color: #1a8ad0;
+}
+
+.btn-cancel {
+    background-color: #ffffff;
+    color: #20a4f3;
+}
+
+.btn-cancel:hover {
+    background-color: #eaf7ff;
+}

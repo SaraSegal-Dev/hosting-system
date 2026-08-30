@@ -1,0 +1,12 @@
+<div class="booking-container">
+  {{ booking.listing === 1 ? 'יצירת בקשת אירוח' : 'יצירת הצעת אירוח' }}
+  
+  <form (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="note">הערות :</label>
+      <textarea id="note" [(ngModel)]="booking.note" name="note" required></textarea>
+    </div>
+
+    <button type="submit" class="submit-btn">{{ booking.listing === 1 ? 'בקש להתארח ' : 'הצע אירוח' }}</button>
+  </form>
+</div>

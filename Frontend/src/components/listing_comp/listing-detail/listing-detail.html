@@ -1,0 +1,55 @@
+@if (listing) {
+<div class="listing-detail-container">
+  
+  <div class="card-header">פרטי האירוח</div>
+
+  <div class="info-row">
+    <span class="label">תאריך:</span>
+    <span class="value">{{ listing.date | date:'dd/MM/yyyy' }}</span>
+  </div>
+
+  <div class="info-row">
+    <span class="label">שם:</span>
+    <span class="value">{{ listing.name }}</span>
+  </div>
+
+  <div class="info-row">
+    <span class="label">כתובת:</span>
+    <span class="value">{{ listing.fullAddress }}</span>
+  </div>
+
+  <div class="info-row">
+    <span class="label">אורחים:</span>
+    <span class="value">{{ listing.guestCount }}</span>
+  </div>
+
+  <div class="info-row">
+    <span class="label">קהל יעד:</span>
+    <span class="value">{{ listing.targetType == 1 ? 'גברים' : listing.targetType == 2 ? 'נשים' : 'משפחות' }}</span>
+  </div>
+
+  <div class="info-row">
+    <span class="label">מגזר:</span>
+    <span class="value">{{ listing.hostingSector == 1 ? 'חרדי' : listing.hostingSector == 2 ? 'חסידי' : 'דתי' }}</span>
+  </div>
+
+  @if(!(currentUserId && currentUserId == listing.userId)){
+    <button class="action-btn" [routerLink]="['/createBooking', listing.id, currentUserId, listing.listing]">
+      {{ listing.listing==1 ? 'שלח בקשה': 'שלח הצעה'}}
+    </button>
+  }
+
+  @if(currentUserId && currentUserId == listing.userId && listing.status !== 3){
+    <button class="action-btn" (click)="delete()">{{listing.status === 1 ? 'סגור הצעה': 'סגור בקשה'}}</button>
+  }
+
+  @if (isEditing) {
+    <app-edit-listing [listing]="listing!" (saveSuccess)="onUpdateSuccess($event)" (cancel)="isEditing = false"></app-edit-listing>
+  } @else if(currentUserId && currentUserId == listing.userId && listing.status === 1) {
+    <button class="action-btn" (click)="isEditing = true">ערוך פרטים</button>
+  }
+
+</div>
+} @else {
+  <p class="loading-text">טוען נתונים...</p>
+}

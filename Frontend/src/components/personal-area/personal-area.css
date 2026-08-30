@@ -1,0 +1,178 @@
+/* --- עיצוב מקורי ששמרת --- */
+.search-form { display: flex; flex-direction: column; align-items: center; padding: 15px 25px; background: #ffffff; border: 1px solid #e0e0e0; border-radius: 50px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); max-width: 900px; margin: 30px auto; }
+.form-row { display: flex; justify-content: center; width: 100%; gap: 10px; }
+.form-group { display: flex; flex-direction: column; padding: 0 20px; border-right: 1px solid #e0e0e0; flex: 1; }
+.form-group:first-child { border-right: none; }
+.form-group label { font-size: 0.75rem; font-weight: 800; color: #222; margin-bottom: 4px; text-transform: uppercase; }
+.form-control, .city { border: none; outline: none; font-size: 0.9rem; background: transparent; width: 100%; }
+.form-actions { margin-top: 15px; display: flex; gap: 15px; }
+.btn-search { background-color: #007bff; color: white; border: none; border-radius: 20px; padding: 8px 25px; font-weight: 600; cursor: pointer; }
+.btn-reset { background: none; border: none; color: #717171; text-decoration: underline; cursor: pointer; font-size: 0.85rem; }
+.listing-list h2 { text-align: center; margin: 40px 0 20px; }
+.results-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 20px; max-width: 1200px; margin: 0 auto; }
+.listing-item { border: 1px solid #e0e0e0; padding: 20px; border-radius: 16px; transition: box-shadow 0.3s ease; background: #ffffff; text-align: right; direction: rtl; }
+.listing-item:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); }
+.item-title { font-size: 1.1rem; margin: 10px 0; color: #222; font-weight: 600; }
+.item-details { color: #717171; font-size: 0.9rem; margin: 5px 0; }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; margin-bottom: 10px; }
+.badge.offer { background-color: #ffebee; color: #c62828; }
+.badge.offer::before { content: '🏠'; }
+.badge.request { background-color: #e0f7fa; color: #00796b; }
+.badge.request::before { content: '📩'; }
+
+.listing-item button { margin-top: 15px; background: transparent; border: 1px solid #060809; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 500; color: #050505; transition: background 0.2s; }
+.listing-item button:hover { background: #f0f7ff; }
+
+.tabs { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; }
+.tabs button { padding: 10px 30px; border: 1px solid #007bff; background: #ffffff; border-radius: 50px; cursor: pointer; font-weight: 600; color: #007bff; transition: 0.2s; }
+.tabs button.active { background: #007bff; color: #fff; border-color: #007bff; }
+
+/* --- עיצוב innerTabs מעודכן עם מרווח מה-NAV --- */
+.innerTabs { 
+    display: flex; 
+    justify-content: center; 
+    gap: 30px; 
+    margin-top: 40px; 
+    margin-bottom: 25px; 
+}
+
+.innerTabs button { 
+    background: transparent !important; 
+    border: none !important; 
+    color: #999; 
+    font-size: 1rem; 
+    font-weight: 500; 
+    cursor: pointer; 
+    padding: 10px 15px; 
+    transition: 0.3s; 
+}
+
+.innerTabs button.active { 
+    color: #007bff !important; 
+    font-weight: 700; 
+    /* הקו הוסר מכאן */
+}
+.filter-section { display: flex; justify-content: center; align-items: center; gap: 15px; margin: 20px auto; padding: 15px; background: #f9f9f9; border-radius: 50px; max-width: 500px; border: 1px solid #e0e0e0; }
+.filter-section select { padding: 5px 15px; border-radius: 20px; border: 1px solid #ccc; background: white; }
+.filter-section button { background: #007bff; color: white; border: none; padding: 6px 20px; border-radius: 20px; cursor: pointer; }
+.status-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-top: 10px; }
+.status-1 { background: #fff8e1; color: #f57f17; }
+.status-2 { background: #e8f5e9; color: #227d32; }
+.status-3 { background: #ffebee; color: #c62828; }
+.actions { display: flex; gap: 10px; margin-top: 15px; }
+.btn-approve { background: #e8f5e9; border: 1px solid #2e7d32; color: #2e7d32; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.btn-reject { background: #ffebee; border: 1px solid #c62828; color: #c62828; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+
+/* --- כרטיסיית פרטי אירוח (Listing Detail) --- */
+.listing-detail-container {
+    max-width: 400px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    direction: rtl;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+search
+.card-header {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #222;
+    text-align: center;
+    padding: 10px 0 20px 0;
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid #e0e0e0;
+    margin-bottom: 10px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 15px;
+    background-color: #f7f9fc;
+    border-radius: 10px;
+    border: 1px solid #f0f0f0;
+}
+
+.field label { font-size: 0.85rem; color: #888; font-weight: 600; }
+.field p { margin: 0; font-size: 1.05rem; color: #222; font-weight: 700; }
+
+.action-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid #20a4f3;
+    background-color: #ffffff;
+    color: #20a4f3;
+    transition: all 0.2s;
+    text-align: center;
+}
+.action-btn:hover { background-color: #eaf7ff; border-color: #1a8ad0; }.innerTabs { 
+    display: flex; 
+    justify-content: center; 
+    gap: 30px; 
+    /* זה המרווח שביקשת */
+    margin-top: 40px; 
+    margin-bottom: 25px; 
+}
+/* עיצוב ה-container של הטאבים */
+.tabs { 
+    display: flex; 
+    justify-content: center; 
+    gap: 20px; 
+    margin-top: 50px !important; /* רווח מלמעלה מה-NAV */
+    margin-bottom: 30px; 
+}
+
+/* עיצוב הכפתורים */
+.tabs button { 
+    padding: 10px 30px; 
+    border: 2px solid #007bff; /* מסגרת תכלת */
+    background-color: #ffffff;  /* רקע לבן */
+    color: #007bff;             /* טקסט תכלת */
+    border-radius: 50px;        /* צורה מעוגלת */
+    cursor: pointer; 
+    font-weight: 700; 
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+/* כפתור פעיל - תכלת מלא */
+.tabs button.active { 
+    background-color: #007bff !important; 
+    color: #ffffff !important; 
+    border-color: #007bff !important;
+}
+
+/* אפקט ריחוף (Hover) */
+.tabs button:hover:not(.active) {
+    background-color: #eaf7ff;
+}/* עיצוב אחיד לכפתורי פרטים ומחק בשחור */
+.btn-action-black {
+    background: transparent;
+    border: 1px solid #000000;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #000000;
+    transition: all 0.2s ease;
+    margin-top: 15px;
+    display: inline-block;
+}
+
+.btn-action-black:hover {
+    background: #000000;
+    color: #ffffff;
+}

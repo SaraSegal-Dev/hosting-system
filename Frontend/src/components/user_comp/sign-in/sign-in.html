@@ -1,0 +1,11 @@
+<form (ngSubmit)="onSubmit()" class="userSignin">
+    <input type="text" [(ngModel)]="loginData.email" name="email" placeholder="מייל">
+    <input type="password" [(ngModel)]="loginData.password" name="password" placeholder="סיסמה">
+    <button type="submit">התחבר</button>
+    <div class="signup-link">
+        <p>פעם ראשונה באתר?
+            <a [routerLink]="['/signUp', loginData.email, loginData.password]">
+                לחץ כאן ליצירת חשבון חדש (הרשמה)
+            </a>
+        </p>
+    </div>

@@ -1,0 +1,16 @@
+<div class="form-container">
+  <h2>{{ isUpdateMode ? 'עריכת פרטי פרופיל' : 'הרשמה למערכת' }}</h2>
+
+  <form (ngSubmit)="onSubmit()">
+    
+    <input type="text" [(ngModel)]="user.firstName" name="firstName" placeholder="שם פרטי">
+    <input type="text" [(ngModel)]="user.lastName" name="lastName" placeholder="שם משפחה">
+    <input type="email" [(ngModel)]="user.email" name="email" placeholder="אימייל">
+    <input type="text" [(ngModel)]="user.telephone" name="telephone" placeholder="טלפון">
+    <input type="password" [(ngModel)]="user.password" name="password" placeholder="סיסמה">
+
+    <button type="submit">
+      {{ isUpdateMode ? 'שמור שינויים' : 'להרשמה' }}
+    </button>
+  </form>
+</div>

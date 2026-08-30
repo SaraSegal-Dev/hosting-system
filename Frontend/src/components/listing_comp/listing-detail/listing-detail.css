@@ -1,0 +1,73 @@
+/* הכרטיסייה הראשית */
+.listing-detail-container {
+    max-width: 400px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    direction: rtl;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* מרווח נוח בין שדה לשדה */
+}
+
+/* מבנה של שדה נתונים עם רקע */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 15px; /* הוספת padding פנימי */
+    background-color: #f7f9fc; /* רקע אחורי לכל שדה */
+    border-radius: 10px; /* פינות מעוגלות לכל שדה */
+    border: 1px solid #f0f0f0; /* מסגרת דקיקה לחיזוק */
+}
+
+.field label {
+    font-size: 0.85rem;
+    color: #888; 
+    font-weight: 600;
+}
+
+.field p {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #222; 
+    font-weight: 700;
+}
+
+/* עיצוב אחיד לכפתורים */
+.action-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid #20a4f3;
+    background-color: #ffffff;
+    color: #20a4f3;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.action-btn:hover {
+    background-color: #eaf7ff;
+    border-color: #1a8ad0;
+}
+/* כותרת הכרטיסייה החדשה */
+/* כותרת הכרטיסייה ללא רקע ועם קו דק מאוד */
+.card-header {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #222;
+    text-align: center;
+    padding: 10px 0 20px 0;
+    background-color: transparent; 
+    border: none;
+    /* קו בהיר מאוד ודק */
+    border-bottom: 1px solid #e0e0e0; 
+    margin-bottom: 15px;
+}

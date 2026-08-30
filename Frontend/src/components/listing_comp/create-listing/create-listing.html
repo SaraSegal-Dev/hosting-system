@@ -1,0 +1,95 @@
+<div class="form-container" dir="rtl">
+
+  @if (listing.listing === 1) {
+  <h2> פרסום הצעת אירוח </h2>
+  } @else if (listing.listing === 2) {
+  <h2> פרסום בקשת אירוח </h2>
+  }
+
+
+  <div class="type-selector">
+    <button type="button" [class.active]="listing.listing === 1" (click)="listing.listing = 1">
+      אני רוצה לארח
+    </button>
+    <button type="button" [class.active]="listing.listing === 2" (click)="listing.listing = 2">
+      אני מחפש להתארח
+    </button>
+  </div>
+
+  @if (listing.listing === 1 || listing.listing === 2) {
+
+  <form (ngSubmit)="onSubmit()">
+
+    <div class="form-group">
+      <label>התאריך המבוקש:</label>
+      <input type="date" name="date" [(ngModel)]="listing.date" [min]="minDate">
+    </div>
+
+    <div class="form-group">
+      <label>
+        @if (listing.listing === 1) { כתובת הדירה המארחת: } @else { אזור או עיר מבוקשת: }
+      </label>
+      <input #addressInput type="text" name="fullAddress" [(ngModel)]="listing.fullAddress"
+        placeholder="רחוב, מספר, עיר">
+    </div>
+
+    <div class="form-group">
+      <label>
+        @if (listing.listing === 1) {
+        כמה אורחים המקום יכול להכיל?
+        } @else {
+        עבור כמה אורחים הבקשה?
+        }
+      </label>
+      <input type="number" name="guestCount" [(ngModel)]="listing.guestCount" min="1" placeholder="הכנס כמות">
+    </div>
+
+    <div class="form-group">
+      <label>קהל יעד (מתאים עבור):</label>
+      <select name="targetType" [(ngModel)]="listing.targetType">
+        <option [ngValue]="undefined" disabled selected>-- בחר קהל יעד --</option>
+        <option [ngValue]="1">גברים</option>
+        <option [ngValue]="2">נשים</option>
+        <option [ngValue]="3">משפחות</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>מגזר:</label>
+      <select name="hostingSector" [(ngModel)]="listing.hostingSector">
+        <option [ngValue]="undefined" disabled selected>-- בחר מגזר --</option>
+        <option [ngValue]="1">חרדי</option>
+        <option [ngValue]="2">חסידי</option>
+        <option [ngValue]="3">דתי</option>
+        <option [ngValue]="4">כללי</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>
+        @if (listing.listing === 1) {
+        תיאור הדירה והערות:
+        } @else {
+        פרטים נוספים על המשפחה/הקבוצה שלכם ודרישות מיוחדות:
+        }
+      </label>
+      <textarea name="description" [(ngModel)]="listing.description" rows="4"
+        placeholder="כאן כדאי להוסיף עוד פרטים שיעזרו לצד השני..."></textarea>
+    </div>
+
+    <button type="submit">
+
+      @if (listing.listing === 1) {
+      הצעת אירוח
+      } @else {
+      בקשת אירוח
+      }
+    </button>
+
+  </form>
+  } @else {
+  <div class="choose-prompt">
+    <p>אנא בחרו האם ברצונכם להציע אירוח או לבקש אירוח כדי להמשיך...</p>
+  </div>
+  }
+</div>
