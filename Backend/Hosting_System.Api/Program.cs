@@ -35,6 +35,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IHostingListingService,HostingListingService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddTransient<IEmailService, EmailService>();
+builder.Services.AddScoped<IAiSearchService, AiSearchService>();
 var app = builder.Build();
 
 app.UseExceptionHandler();
