@@ -29,6 +29,16 @@ public class AiSearchController : ControllerBase
             outputTokens = result.OutputTokens
         });
     }
+
+    [HttpPost("extract")]
+    public async Task<IActionResult> Extract([FromBody] PingRequest request, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.Prompt))
+            return BadRequest(new { message = "נא לספק טקסט לחיפוש." });
+
+        var result = await _aiSearchService.ExtractSearchParamsAsync(request.Prompt, cancellationToken);
+        return Ok(result);
+    }
 }
 
 public record PingRequest(string Prompt);
