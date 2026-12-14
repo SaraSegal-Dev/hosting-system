@@ -1,12 +1,12 @@
+using HostingSystem.Core.Resources;
+
 namespace HostingSystem.Core.Services;
 
 public interface IAiSearchService
 {
-    Task<AiSearchResult> AskAsync(string prompt, CancellationToken cancellationToken = default);
     Task<SearchExtractResult> ExtractSearchParamsAsync(string sentence, CancellationToken cancellationToken = default);
+    Task<SmartSearchResult> SmartSearchAsync(SmartSearchRequest request, CancellationToken cancellationToken = default);
 }
-
-public record AiSearchResult(string Reply, int InputTokens, int OutputTokens);
 
 public record AiSearchParameters(
     string? City,
@@ -22,4 +22,18 @@ public record AiSearchParameters(
 public record SearchExtractResult(
     AiSearchParameters? Params,
     string? ClarifyingQuestion
+);
+
+public record ConversationTurn(string Role, string Text);
+
+public record SmartSearchRequest(
+    string Sentence,
+    IEnumerable<ConversationTurn>? History = null
+);
+
+public record SmartSearchResult(
+    string Reply,
+    IEnumerable<HostingListingResource> Listings,
+    int InputTokens,
+    int OutputTokens
 );

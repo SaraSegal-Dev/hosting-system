@@ -14,31 +14,19 @@ public class AiSearchController : ControllerBase
         _aiSearchService = aiSearchService;
     }
 
-    [HttpPost("ping")]
-    public async Task<IActionResult> Ping([FromBody] PingRequest request, CancellationToken cancellationToken)
+    [HttpPost("search")]
+    public async Task<IActionResult> Search([FromBody] SmartSearchRequest request, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.Prompt))
-            return BadRequest(new { message = "נא לספק טקסט לשליחה." });
+        if (string.IsNullOrWhiteSpace(request.Sentence))
+            return BadRequest(new { message = "נא לספק טקסט לחיפוש." });
 
-        var result = await _aiSearchService.AskAsync(request.Prompt, cancellationToken);
-
+        var result = await _aiSearchService.SmartSearchAsync(request, cancellationToken);
         return Ok(new
         {
             reply = result.Reply,
+            listings = result.Listings,
             inputTokens = result.InputTokens,
             outputTokens = result.OutputTokens
         });
     }
-
-    [HttpPost("extract")]
-    public async Task<IActionResult> Extract([FromBody] PingRequest request, CancellationToken cancellationToken)
-    {
-        if (string.IsNullOrWhiteSpace(request.Prompt))
-            return BadRequest(new { message = "נא לספק טקסט לחיפוש." });
-
-        var result = await _aiSearchService.ExtractSearchParamsAsync(request.Prompt, cancellationToken);
-        return Ok(result);
-    }
 }
-
-public record PingRequest(string Prompt);

@@ -8,6 +8,8 @@ Full-stack hosting-listing and booking app: ASP.NET Core 8 Web API (`Backend/`) 
 
 אני לומדת. לפני כל שינוי, הסבר בעברית מה אתה מתכנן ולמה. אחרי השינוי, עבור איתי על הקוד חלק אחרי חלק. בשכבת הבינה המלאכותית, הצג קודם תוכנית, ושנה קבצים רק אחרי שאישרתי.
 
+The project work plan is in `docs/plan.md`. When I mention "session X", I mean the session in that plan. I am currently on session 4. Update the session number at the end of each session.
+
 - Explanations to me in Hebrew; code, identifiers and commit messages in English.
 - Never paste, print or log API keys or other secrets, and never ask me to paste them into the chat.
 
@@ -89,17 +91,42 @@ Goal: a free-text search box; the AI turns a Hebrew sentence into the existing s
 
 ### What is already implemented
 
-- **`IAiSearchService`** — `Core/Services/IAiSearchService.cs`. Two methods:
-  - `AskAsync(string prompt, CancellationToken)` → `AiSearchResult(Reply, InputTokens, OutputTokens)` — simple text ping.
-  - `ExtractSearchParamsAsync(string sentence, CancellationToken)` → `SearchExtractResult(Params, ClarifyingQuestion)` — tool-use extraction.
-- **Records** in `Core/Services/IAiSearchService.cs`:
-  - `AiSearchParameters(City, Date, Type, Sector, GuestType, NumOfGuests, DistanceInKm)` — all nullable.
-  - `SearchExtractResult(AiSearchParameters? Params, string? ClarifyingQuestion)` — one field is non-null; both null only on unexpected SDK responses.
-- **`AiSearchService`** — `Service/Services/AiSearchService.cs`. Uses **`Google.GenAI` 1.4.0**. System instruction is built per-call via `BuildSystemInstruction()` and includes `DateTime.Today` so Gemini resolves "מחר"/"בשבוע הבא". Static `SearchListingsTool` defines the `search_listings` function with 7 fields (city, date, NumOfGuests, type, sector, guestType, distanceInKm), each with a Hebrew description. Mode is `AUTO` — Gemini either calls the tool (→ Params) or returns a clarifying question (→ ClarifyingQuestion). `MaxOutputTokens = 200`. CancelAfter 15 s.
-- **`AiSearchController`** — `Api/Controllers/AiSearchController.cs`. Two routes:
-  - `POST /api/AiSearch/ping` — simple text exchange.
-  - `POST /api/AiSearch/extract` — returns `SearchExtractResult` as JSON.
-- **DI**: `builder.Services.AddScoped<IAiSearchService, AiSearchService>()` in `Program.cs`.
+**`IAiSearchService`** — `Core/Services/IAiSearchService.cs`. Records and methods:
+
+- `ConversationTurn(string Role, string Text)` — one message in history (`"user"` or `"model"`).
+- `SmartSearchRequest(string Sentence, IEnumerable<ConversationTurn>? History = null)` — the main search request; History carries previous turns for multi-turn conversation.
+- `SmartSearchResult(string Reply, IEnumerable<HostingListingResource> Listings, int InputTokens, int OutputTokens)` — the response returned to the controller.
+- `AiSearchParameters`, `SearchExtractResult` — older extraction-only records, kept for the `/extract` endpoint.
+- `SmartSearchAsync(SmartSearchRequest, CancellationToken)` — the main method (full loop).
+- `AskAsync`, `ExtractSearchParamsAsync` — kept for the `/ping` and `/extract` endpoints.
+
+**`AiSearchService`** — `Service/Services/AiSearchService.cs`. Uses **`Google.GenAI` 1.4.0**.
+
+- `BuildSystemInstruction()` — built per-call; includes today's date in Israel timezone so Gemini resolves "מחר"/"שבת הבאה". Instructs Gemini to reply in 1–2 sentences of plain text (no Markdown), use gender-neutral Hebrew ("נמצאו", "לא נמצאו", "מומלץ"), suggest widening the search when results are empty, and **omit fields with no value entirely — never include null values in FunctionCall args** (critical: null in a numeric field causes the Google.GenAI SDK to throw).
+- `SearchListingsTool` — static `Tool` with a `search_listings` FunctionDeclaration (7 fields: city, date, NumOfGuests, type, sector, guestType, distanceInKm).
+- `SmartSearchAsync` — full tool-use loop (up to 3 rounds):
+  1. Builds a `List<Content>` history from `request.History` + new sentence.
+  2. Calls Gemini inside an inner try-catch; logs round number, history size and model id.
+  3. If Gemini returns a FunctionCall for `search_listings`: runs `ParseAndValidate` → if errors, adds the error as a plain-text user message (no DB call); if valid, runs `IHostingListingService.SearchAsync` and adds the result count as a plain-text user message.
+  4. **Synthetic history pattern**: instead of putting FunctionCall/FunctionResponse objects in the history (unreliable with Gemini 2.5 thinking-mode responses), uses plain text turns — `model: "מחפש לפי הפרמטרים..."` + `user: "תוצאות החיפוש: נמצאו N מקומות..."`.
+  5. If Gemini returns text: returns `SmartSearchResult` with the reply and the last set of listings.
+  6. After 3 rounds with no text reply, falls back to a fixed Hebrew message.
+  7. 30 s timeout via `CancellationTokenSource.CreateLinkedTokenSource`; `OperationCanceledException` caught with `when (!cancellationToken.IsCancellationRequested)` returns a friendly message instead of a 500.
+  8. Inner catch around `GenerateContentAsync` for `InvalidOperationException` with "Number/Null" message — if listings already found, returns them; otherwise breaks to fallback.
+  9. Outer catch for `InvalidOperationException | HttpRequestException` — distinguishes quota errors ("quota"/"RESOURCE_EXHAUSTED"/"429") from other technical errors, returns a friendly Hebrew message.
+- `ParseAndValidate` — validates all 7 fields. Guard at top: if `args.ValueKind != JsonValueKind.Object`, returns empty validation (no errors). Validates: `type` ∈ {1,2}, `sector` ∈ {1,2,3,4}, `guestType` ∈ {1,2,3}, `NumOfGuests > 0`, `distanceInKm > 0`, date format `yyyy-MM-dd`, date ≥ today in Israel timezone. Invalid values are reported as errors (not silently dropped).
+- `call.Args` null safety: `call.Args != null ? SerializeToElement(call.Args) : SerializeToElement(new {})` — guards against SDK returning null args.
+- `TodayInIsrael()` — tries `"Israel Standard Time"` (Windows), falls back to `"Asia/Jerusalem"`, then UTC+2.
+- `MaxOutputTokens = 500`.
+
+**`AiSearchController`** — `Api/Controllers/AiSearchController.cs`. One route:
+- `POST /api/AiSearch/search` — receives `SmartSearchRequest`, returns `{ reply, listings, inputTokens, outputTokens }`.
+
+**Bug fixes:**
+- `HostingListingRepository.SearchAsync`: changed `GuestCount == NumOfGuests` → `GuestCount >= NumOfGuests` (was exact match; should be "at least N guests").
+- System instruction: changed "השאר שדות חסרים כ-null" → "השמט שדות חסרים לחלוטין" — prevents Google.GenAI SDK from throwing `InvalidOperationException` when it encounters null in a numeric FunctionCall arg field.
+
+**DI**: `builder.Services.AddScoped<IAiSearchService, AiSearchService>()` in `Program.cs`.
 
 ### Configuration (user-secrets of `Hosting_System.Api`)
 
@@ -110,21 +137,18 @@ Gemini:Model    — model id, e.g. gemini-2.5-flash (default if absent: gemini-2
 
 Set with: `dotnet user-secrets set "Gemini:Model" "gemini-2.5-flash" --project Hosting_System.Api`
 
-**Tested and working as of 2026-12-09.** `gemini-2.0-flash-lite` is deprecated; use `gemini-2.5-flash` or newer.
+**Tested and working as of 2026-12-14.** `gemini-2.0-flash-lite` is deprecated; use `gemini-2.5-flash` or newer.
 
 ### Google.GenAI SDK notes
 
-- `Client` is in namespace `Google.GenAI`; config types (`GenerateContentConfig`, `Content`, `Part`, `Tool`, `FunctionDeclaration`, `Schema`, `ToolConfig`, `FunctionCallingConfig`, `FunctionCallingConfigMode`) are in `Google.GenAI.Types`.
+- `Client` is in namespace `Google.GenAI`; config types (`GenerateContentConfig`, `Content`, `Part`, `Tool`, `FunctionDeclaration`, `Schema`) are in `Google.GenAI.Types`.
 - `SystemInstruction` is a `Content` object (not a plain string).
-- Token counts are on `response.UsageMetadata.PromptTokenCount` / `.CandidatesTokenCount`.
-- `response.Text` is a convenience property that returns `Candidates[0].Content.Parts[0].Text`.
-- Tool calling: set `GenerateContentConfig.Tools`. Check `response.Candidates[0].Content.Parts` for a `Part` with `.FunctionCall != null`. Parse `FunctionCall.Args` via `JsonSerializer.SerializeToElement(call.Args)` — the runtime type is SDK-internal; JSON serialization is safe across versions.
-- `FunctionCallingConfigMode.Any` forces a tool call every time; `Auto` (default, no `ToolConfig` needed) lets Gemini choose between calling the tool and returning text.
+- Token counts are on `response.UsageMetadata?.PromptTokenCount` / `.CandidatesTokenCount` — wrap in `try{}catch{}` since the SDK may throw if Gemini returns null in a numeric metadata field.
+- Tool calling: set `GenerateContentConfig.Tools`. Check `response.Candidates[0].Content.Parts` for a `Part` with `.FunctionCall != null`. Parse `FunctionCall.Args` via `JsonSerializer.SerializeToElement(call.Args)`.
+- **Critical SDK gotcha**: Gemini 2.5 Flash (thinking mode) may include `null` for numeric fields in FunctionCall args. The SDK throws `InvalidOperationException: "element of type 'Number', but target is 'Null'"` when this happens. Fix: instruct Gemini to omit fields rather than null them, add a `ValueKind != Object` guard in ParseAndValidate, and add a null check on `call.Args` before serializing.
+- Do **not** put `FunctionCall`/`FunctionResponse` Content objects back into history — the SDK fails to re-serialize them reliably for Gemini 2.5 thinking-mode responses. Use synthetic plain-text turns instead.
 
 ### Still to build
 
-- **Full tool-use loop**: after extracting `AiSearchParameters`, run `IHostingListingService.SearchAsync`, send results back to Gemini as a `FunctionResponse` part, and return Gemini's final Hebrew reply together with the listings.
-- Validate every value the AI returns before searching (positive guest count, valid dates, known enum values).
-- Multi-turn conversation: carry previous messages so Gemini remembers what was asked.
-- Angular: `SmartSearchComponent` (search box + results) and `AiSearchService` (calls server, keeps conversation in a Signal).
+- Angular: `SmartSearchComponent` (search box + results) and `AiSearchService` (calls `POST /api/AiSearch/search`, keeps conversation history in a Signal).
 - Out of scope: booking, payments, or editing listings through the AI.
