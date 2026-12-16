@@ -8,7 +8,7 @@ Full-stack hosting-listing and booking app: ASP.NET Core 8 Web API (`Backend/`) 
 
 אני לומדת. לפני כל שינוי, הסבר בעברית מה אתה מתכנן ולמה. אחרי השינוי, עבור איתי על הקוד חלק אחרי חלק. בשכבת הבינה המלאכותית, הצג קודם תוכנית, ושנה קבצים רק אחרי שאישרתי.
 
-The project work plan is in `docs/plan.md`. When I mention "session X", I mean the session in that plan. I am currently on session 4. Update the session number at the end of each session.
+The project work plan is in `docs/plan.md`. When I mention "session X", I mean the session in that plan. I am currently on session 5. Update the session number at the end of each session.
 
 - Explanations to me in Hebrew; code, identifiers and commit messages in English.
 - Never paste, print or log API keys or other secrets, and never ask me to paste them into the chat.

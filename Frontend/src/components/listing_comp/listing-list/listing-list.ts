@@ -1,10 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { HostingListingService } from '../../../services/listing_serv/hosting-listing';
 import { FormsModule } from '@angular/forms';
 import { ListingFilters } from '../../../classes/listing-filters';
 import { Router } from '@angular/router'
 import { AuthService } from '../../../services/auth_serv/auth-service';
+import { AiSearchService } from '../../../services/ai-search/ai-search.service';
 
 @Component({
   selector: 'app-listing-list',
@@ -14,18 +15,29 @@ import { AuthService } from '../../../services/auth_serv/auth-service';
 })
 export class ListingList {
 
+  searchMode = signal<'regular' | 'smart'>('regular');
+
+  // regular search
   showFilters: boolean = false;
   filters: ListingFilters = {};
   error: string = "";
   filter: ListingFilters = {}
   cities: Array<string> = []
+
+  // smart search
+  aiSentence = '';
+  aiReply = signal('');
+  aiLoading = signal(false);
+  aiError = signal('');
+
   listingService = inject(HostingListingService);
   authService = inject(AuthService);
+  aiSearchService = inject(AiSearchService);
   cdr = inject(ChangeDetectorRef);
   router = inject(Router)
+
   ngOnInit(): void {
     this.listingService.getListings().subscribe({
-
       next: (listings) => {
         this.listingService.setListings(listings);
       },
@@ -44,6 +56,22 @@ export class ListingList {
       }
     })
   }
+
+  setMode(mode: 'regular' | 'smart'): void {
+    this.searchMode.set(mode);
+    this.error = '';
+    this.aiReply.set('');
+    this.aiError.set('');
+    if (mode === 'regular') {
+      this.listingService.getListings().subscribe({
+        next: listings => this.listingService.setListings(listings),
+        error: () => { this.error = "שגיאה בטעינה"; }
+      });
+    } else {
+      this.listingService.setListings([]);
+    }
+  }
+
   onSearch() {
     const selectedDate = new Date(this.filters.date!);
     const today = new Date();
@@ -54,11 +82,8 @@ export class ListingList {
       return;
     }
     this.error = "";
-    console.log('Sending filters:', this.filters);
     this.listingService.searchListings(this.filters).subscribe({
-
       next: (listings) => {
-        console.log('Sending filters:', this.filters);
         this.listingService.setListings(listings);
         if (this.listingService.listings().length == 0)
           this.error = "לא נמצאו אירוחים תואמים לחיפוש שלך";
@@ -68,8 +93,8 @@ export class ListingList {
       }
     })
   }
-  resetFilters() {
 
+  resetFilters() {
     this.filters = {};
     this.listingService.getListings().subscribe({
       next: (listings) => {
@@ -83,6 +108,36 @@ export class ListingList {
       }
     });
   }
+
+  onAiSearch(): void {
+    if (!this.aiSentence.trim()) return;
+    this.aiLoading.set(true);
+    this.aiError.set('');
+    this.aiReply.set('');
+
+    this.aiSearchService.search(this.aiSentence).subscribe({
+      next: res => {
+        this.aiLoading.set(false);
+        this.aiReply.set(res.reply);
+        this.listingService.setListings(res.listings);
+        this.aiSearchService.addToHistory('user', this.aiSentence);
+        this.aiSearchService.addToHistory('model', res.reply);
+      },
+      error: () => {
+        this.aiLoading.set(false);
+        this.aiError.set('אירעה שגיאה בחיפוש. אנא נסה שוב מאוחר יותר.');
+      },
+    });
+  }
+
+  clearAiConversation(): void {
+    this.aiSearchService.clearHistory();
+    this.aiSentence = '';
+    this.aiReply.set('');
+    this.aiError.set('');
+    this.listingService.setListings([]);
+  }
+
   goToDetails(id: number) {
     if (!this.authService.currentUser()) {
       alert("אנא התחבר כדי לצפות בפרטי האירוח");
@@ -90,8 +145,8 @@ export class ListingList {
       return;
     }
     this.router.navigate([`/listingDetail/${id}`]);
-
   }
+
   get minDate(): string {
     const now = new Date();
     const offset = now.getTimezoneOffset();

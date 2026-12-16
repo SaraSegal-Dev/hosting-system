@@ -25,11 +25,16 @@ public class AiSearchService : IAiSearchService
                 $"התאריך של היום הוא {TodayInIsrael():yyyy-MM-dd}. " +
                 "כאשר מגיעה בקשת חיפוש, יש לקרוא לכלי search_listings עם כל המידע שניתן לחלץ. " +
                 "אם חסר מידע עבור שדה מסוים — יש להשמיט את אותו שדה לחלוטין מה-JSON, אל תכלול ערכי null. " +
-                "התשובה הסופית: משפט אחד עד שניים בלבד, טקסט רגיל ללא Markdown (ללא כוכביות, מקפים, כותרות). " +
+                "התשובה הסופית: משפט אחד עד שניים בלבד, טקסט רגיל ללא Markdown (ללא כוכביות, מקפים, כותרות). כל משפט מסתיים בנקודה ומשפט שני מתחיל בלי ו׳ החיבור. " +
                 "אין לפרט את המודעות בתשובה — הן יוצגו בנפרד על ידי הממשק. " +
                 "יש להשתמש בניסוח ניטרלי מגדרית: 'נמצאו', 'לא נמצאו', 'מומלץ לנסות', 'ניתן להרחיב' — ולא בפניה ישירה בגוף שני. " +
                 "כאשר ה-FunctionResponse מכיל count גדול מ-0, חובה לציין 'נמצאו [count] מקומות' — אסור לאמר 'לא נמצאו' כשיש תוצאות. " +
-                "כאשר count שווה ל-0, יש לציין 'לא נמצאו' ולהציע להרחיב את הבקשה (לדוגמה: הגדלת רדיוס, שינוי תאריך, הסרת מגבלות)." }
+                "כאשר count שווה ל-0, יש לציין 'לא נמצאו' ולהציע להרחיב את הבקשה (לדוגמה: הגדלת רדיוס, שינוי תאריך, הסרת מגבלות). " +
+                "מיקום: המערכת מחפשת לפי עיר בלבד, לא לפי שכונה או רחוב. " +
+                "אם המשתמש ציין שכונה (כגון רמות, גילה, רמת אשכול) — חלץ את שם העיר שלה לשדה city, " +
+                "וציין בתשובה הסופית שהתוצאות כוללות את כל העיר ולא רק את השכונה. " +
+                "קהל יעד: שלח guestType רק אם המשתמש ציין במפורש 'לגברים', 'לנשים' או 'למשפחה'. " +
+                "המילה 'זוג' מציינת NumOfGuests=2 בלבד — אל תשלח guestType עבורה." }
         }
     };
 
@@ -239,8 +244,8 @@ public class AiSearchService : IAiSearchService
 
                     var count = lastListings.Count();
                     resultMessage = count > 0
-                        ? $"תוצאות החיפוש: נמצאו {count} מקומות. ספק תשובה קצרה בעברית."
-                        : "תוצאות החיפוש: לא נמצאו מקומות. ספק תשובה קצרה בעברית והצע להרחיב.";
+                        ? $"תוצאות החיפוש: נמצאו {count} מקומות. ספק עכשיו תשובת טקסט סופית קצרה בעברית — אל תבצע חיפוש נוסף."
+                        : "תוצאות החיפוש: לא נמצאו מקומות. ספק עכשיו תשובת טקסט סופית קצרה בעברית והצע להרחיב — אל תבצע חיפוש נוסף.";
                 }
 
                 history.Add(new Content
@@ -268,11 +273,10 @@ public class AiSearchService : IAiSearchService
         _logger.LogWarning(
             "SmartSearch fallback — model: {Model}, input: {In} tokens, output: {Out} tokens",
             _modelId, totalIn, totalOut);
-        return new SmartSearchResult(
-            "לא הצלחתי לעבד את הבקשה. אנא נסחי אחרת.",
-            lastListings,
-            totalIn,
-            totalOut);
+        var fallbackReply = lastListings.Any()
+            ? $"נמצאו {lastListings.Count()} מקומות."
+            : "לא נמצאו מקומות תואמים לחיפוש. ניתן לנסות להרחיב את הפרמטרים.";
+        return new SmartSearchResult(fallbackReply, lastListings, totalIn, totalOut);
         } // end try
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -290,9 +294,13 @@ public class AiSearchService : IAiSearchService
             var isQuota = ex.Message.Contains("quota") || ex.Message.Contains("RESOURCE_EXHAUSTED") || ex.Message.Contains("429");
             _logger.LogError(ex,
                 "SmartSearch API error (isQuota={IsQuota}): {Message}", isQuota, ex.Message);
-            var msg = isQuota
-                ? "המכסה היומית של ה-AI מוצתה. נסי שוב מאוחר יותר."
-                : "אירעה שגיאה טכנית בעיבוד התשובה. אנא נסחי את הבקשה מחדש.";
+            string msg;
+            if (isQuota)
+                msg = "המכסה היומית של ה-AI מוצתה. נסי שוב מאוחר יותר.";
+            else if (lastListings.Any())
+                msg = $"נמצאו {lastListings.Count()} מקומות.";
+            else
+                msg = "אירעה שגיאה בעיבוד התשובה. אנא נסחי את הבקשה מחדש.";
             return new SmartSearchResult(msg, lastListings, totalIn, totalOut);
         }
     }
