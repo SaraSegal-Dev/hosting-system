@@ -148,7 +148,9 @@ Set with: `dotnet user-secrets set "Gemini:Model" "gemini-2.5-flash" --project H
 - **Critical SDK gotcha**: Gemini 2.5 Flash (thinking mode) may include `null` for numeric fields in FunctionCall args. The SDK throws `InvalidOperationException: "element of type 'Number', but target is 'Null'"` when this happens. Fix: instruct Gemini to omit fields rather than null them, add a `ValueKind != Object` guard in ParseAndValidate, and add a null check on `call.Args` before serializing.
 - Do **not** put `FunctionCall`/`FunctionResponse` Content objects back into history — the SDK fails to re-serialize them reliably for Gemini 2.5 thinking-mode responses. Use synthetic plain-text turns instead.
 
-### Still to build
+### Frontend (completed session 4)
 
-- Angular: `SmartSearchComponent` (search box + results) and `AiSearchService` (calls `POST /api/AiSearch/search`, keeps conversation history in a Signal).
-- Out of scope: booking, payments, or editing listings through the AI.
+- `AiSearchService` — `Frontend/src/services/ai-search/ai-search.service.ts`. Calls `POST /api/AiSearch/search`, keeps conversation history in a Signal.
+- Smart search toggle integrated into `ListingList` (`/listingList`): toggle buttons "חיפוש רגיל / חיפוש חכם", AI search bar, reply card, and **shared results grid** (`listingService.listings()`).
+
+**Out of scope:** booking, payments, or editing listings through the AI.
