@@ -1,0 +1,60 @@
+<div class="smart-search-page" dir="rtl">
+  <h1 class="page-title">חיפוש חכם</h1>
+  <p class="page-subtitle">תאר בחופשיות מה אתה מחפש — הבינה המלאכותית תמצא עבורך</p>
+
+  <div class="search-bar">
+    <input
+      type="text"
+      class="search-input"
+      placeholder='לדוגמה: "דירה לזוג בירושלים מחר" או "מקום ל-12 בני ישיבה ליד בני ברק"'
+      [(ngModel)]="sentence"
+      (keyup.enter)="onSearch()"
+      [disabled]="isLoading()"
+    />
+    <button class="btn-search" (click)="onSearch()" [disabled]="isLoading()">
+      חפש
+    </button>
+    @if (aiSearchService.history().length > 0) {
+      <button class="btn-clear" (click)="clearConversation()" [disabled]="isLoading()">
+        שיחה חדשה
+      </button>
+    }
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <span>מחפש...</span>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-msg">{{ error() }}</div>
+  }
+
+  @if (reply()) {
+    <div class="ai-reply">
+      <span class="ai-icon">🤖</span>
+      {{ reply() }}
+    </div>
+  }
+
+  @if (results().length > 0) {
+    <div class="results-section">
+      <h2>תוצאות החיפוש</h2>
+      <div class="results-grid">
+        @for (l of results(); track l.id) {
+          <div class="listing-item">
+            <span class="badge" [class.offer]="l.listing === 1" [class.request]="l.listing === 2">
+              {{ l.listing === 1 ? 'הצעת אירוח' : 'בקשת אירוח' }}
+            </span>
+            <h3 class="item-title">{{ l.fullAddress }}</h3>
+            <p class="item-details">אורחים: {{ l.guestCount }}</p>
+            <p class="item-details">תאריך: {{ l.date | date: 'dd/MM/yyyy' }}</p>
+            <button (click)="goToDetails(l.id!)">פרטים נוספים</button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

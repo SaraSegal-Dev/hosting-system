@@ -7,7 +7,6 @@ import { SignUp } from '../components/user_comp/sign-up/sign-up';
 import { AddReview } from '../components/review_comp/add-review/add-review';
 import { PersonalArea } from '../components/personal-area/personal-area';
 import { CreateBooking } from '../components/booking_comp/create-booking/create-booking';
-
 export const routes: Routes = [
     { path: 'listingList', component: ListingList },
     { path: 'listingDetail/:id', component: ListingDetail },

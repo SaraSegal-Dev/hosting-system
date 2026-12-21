@@ -301,7 +301,48 @@ GET    /api/Booking/owner/{userId}
 DELETE /api/Booking/{id}
 ```
 
-## Getting Started
+## AI Smart Search
+
+The system includes an AI-powered smart search built on **Google Gemini** (via the `Google.GenAI` SDK).
+
+A user types a free-text sentence in Hebrew — for example "דירה לזוג בירושלים לשבת הקרובה" — and the AI extracts the search parameters, runs the existing search, and returns a short explanatory reply alongside the results.
+
+### How it works
+
+1. The Angular client sends the sentence and the conversation history to `POST /api/AiSearch/search`.
+2. `AiSearchService` (backend) calls Gemini with a `search_listings` tool definition.
+3. Gemini returns a `FunctionCall` with extracted parameters (city, date, guests, type, sector, guest type, distance).
+4. The backend validates every value and runs the existing `HostingListingService.SearchAsync`.
+5. Results are fed back to Gemini, which writes a 1–2 sentence Hebrew reply.
+6. The controller returns `{ reply, listings, inputTokens, outputTokens }` to the client.
+
+Multi-turn conversation is supported: each request carries the previous turns so the AI can answer follow-up questions in context.
+
+### Key design decisions
+
+- **The AI never touches the database.** It only requests that the search tool be called; all data access goes through the existing service and repository layers.
+- **Every value the AI returns is validated in code** before the search runs (positive guest count, valid date ≥ today, known enum values).
+- **The API key is stored only in user-secrets** of `Hosting_System.Api` and never reaches the browser or git.
+- **Synthetic history** is used instead of `FunctionCall`/`FunctionResponse` objects in the conversation history, to work around a known issue with Gemini 2.5 thinking-mode responses.
+
+### New components
+
+| Layer | Component | Role |
+|-------|-----------|------|
+| Core | `IAiSearchService` | Interface defining `SmartSearchAsync` and supporting records |
+| Service | `AiSearchService` | Gemini tool-use loop, parameter extraction, validation |
+| Api | `AiSearchController` | `POST /api/AiSearch/search` endpoint |
+| Angular service | `AiSearchService` | Calls the server endpoint, keeps conversation history in a Signal |
+| Angular UI | Search mode toggle in `ListingList` | Toggle between regular filters and free-text AI search; shared results grid |
+
+### Configuration
+
+```
+Gemini:ApiKey   — Google AI Studio API key (user-secrets only, never in git)
+Gemini:Model    — model id, e.g. gemini-2.5-flash
+```
+
+
 
 ### Prerequisites
 

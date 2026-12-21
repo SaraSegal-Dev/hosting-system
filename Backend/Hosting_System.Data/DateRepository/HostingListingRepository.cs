@@ -124,7 +124,7 @@ namespace HostingSystem.Data.DateRepository
 
             if (NumOfGuests.HasValue)
             {
-                query = query.Where(o => o.GuestCount == (NumOfGuests));
+                query = query.Where(o => o.GuestCount >= NumOfGuests);
             }
             if (city!=null)
             {               

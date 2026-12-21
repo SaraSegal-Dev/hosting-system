@@ -1,3 +1,13 @@
+<div class="search-mode-toggle" dir="rtl">
+    <button class="toggle-btn" [class.active]="searchMode() === 'regular'" (click)="setMode('regular')">
+        חיפוש רגיל
+    </button>
+    <button class="toggle-btn" [class.active]="searchMode() === 'smart'" (click)="setMode('smart')">
+        חיפוש חכם 🤖
+    </button>
+</div>
+
+@if(searchMode() === 'regular') {
 <form (ngSubmit)="onSearch()" class="search-form">
     <div class="form-row">
         <div class="form-group select-container">
@@ -63,11 +73,45 @@
         <button type="button" class="btn btn-reset" (click)="resetFilters()">נקה הכל</button>
     </div>
 </form>
+}
 
-@if(error) {
+@if(searchMode() === 'smart') {
+<div class="ai-search-bar" dir="rtl">
+    <input
+        class="ai-input"
+        type="text"
+        [(ngModel)]="aiSentence"
+        placeholder="תארי את האירוח שאת מחפשת..."
+        (keyup.enter)="onAiSearch()"
+    />
+    <button class="btn btn-search" (click)="onAiSearch()" [disabled]="aiLoading()">חפש</button>
+    @if(aiSearchService.history().length > 0) {
+    <button class="btn btn-reset" (click)="clearAiConversation()">שיחה חדשה</button>
+    }
+</div>
+
+@if(aiLoading()) {
+<div class="ai-loading" dir="rtl">
+    <span class="spinner"></span>
+    <span>מחפש...</span>
+</div>
+}
+
+@if(aiReply()) {
+<div class="ai-reply-card" dir="rtl">{{ aiReply() }}</div>
+}
+
+@if(aiError()) {
+<p class="error-msg" dir="rtl">{{ aiError() }}</p>
+}
+}
+
+@if(searchMode() === 'regular' && error) {
 <h1 class="error-msg">{{error}}</h1>
-} @else {
-<div class="listing-list">
+}
+
+@if(!aiError() && !error) {
+<div class="listing-list" dir="rtl">
     <h2>תוצאות חיפוש</h2>
     <div class="results-grid">
         @for(l of listingService.listings(); track $index) {
